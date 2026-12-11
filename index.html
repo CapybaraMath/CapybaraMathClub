@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 minut z kapibarą</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:16px;
+  background:#101a1b;color:#f4f4f4;
+  font-family:Arial,sans-serif;
+}
+main{max-width:600px;margin:auto}
+h1{font-size:28px;color:#8ed8cc}
+h2{font-size:23px}
+p{line-height:1.5}
+.brand{color:#8ed8cc;font-size:15px}
+.panel{
+  background:#202e30;border-radius:20px;
+  padding:18px;margin:16px 0;
+}
+button,input{
+  font:inherit;border-radius:12px;
+  padding:13px;border:0;
+}
+button{
+  background:#304547;color:white;
+  cursor:pointer;margin:4px 0;
+}
+button.active,.primary{
+  background:#8ed8cc;color:#102321;
+  font-weight:bold;
+}
+.menu button{
+  display:block;width:100%;
+  text-align:left;padding:18px;
+  margin:12px 0;font-size:18px;
+}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
+small{display:block;color:#aabfbd;margin-top:5px}
+input{
+  width:100%;background:#101a1b;
+  color:white;border:1px solid #688580;
+  font-size:22px;margin:12px 0;
+}
+svg{
+  width:100%;background:#101a1b;
+  border-radius:14px;
+}
+#feedback{min-height:48px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">CapybaraMath Club</div>
+
+<section id="home">
+<h1>5 minut z kapibarą 🐾</h1>
+<p>Małe kroki, wielkie odkrycia!</p>
+<div class="menu">
+<button disabled>➕ Liczby dodatnie i ujemne
+<small>W przygotowaniu</small></button>
+<button onclick="openAngles()">📐 Kąty w trójkątach i czworokątach</button>
+<button disabled>🔺 Twierdzenie Pitagorasa
+<small>W przygotowaniu</small></button>
+<button disabled>💯 Procenty
+<small>W przygotowaniu</small></button>
+</div>
+<p>Wybierz temat i poćwicz matematykę!</p>
+</section>
+
+<section id="angles" hidden>
+<button onclick="goHome()">← Menu główne</button>
+<h2>Kąty z kapibarą 🐾</h2>
+<p>Oblicz miarę nieznanego kąta.</p>
+
+<div class="row">
+<button id="tri" onclick="selectType(3)">Trójkąty</button>
+<button id="quad" onclick="selectType(4)">Czworokąty</button>
+</div>
+<div class="row">
+<button id="l1" onclick="selectLevel(1)">Poziom 1</button>
+<button id="l2" onclick="selectLevel(2)">Poziom 2</button>
+</div>
+
+<div class="panel">
+<p id="stats"></p>
+<svg id="drawing" viewBox="0 0 360 280"></svg>
+<h2>Oblicz kąt α.</h2>
+<input id="answer" type="number" inputmode="numeric"
+placeholder="Wpisz wynik w stopniach"
+aria-label="Miara kąta w stopniach">
+<div class="row">
+<button class="primary" onclick="check()">Sprawdź</button>
+<button onclick="hint()">Podpowiedź</button>
+</div>
+<p id="feedback" aria-live="polite"></p>
+<button onclick="nextTask()">Następne →</button>
+</div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let type=3,level=1;
+let task=0,correct=0,attempts=0;
+let solution=0,help='',checked=false;
+const rad=a=>a*Math.PI/180;
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+
+function openAngles(){
+  $('home').hidden=true;
+  $('angles').hidden=false;
+  reset();
+}
+function goHome(){
+  $('angles').hidden=true;
+  $('home').hidden=false;
+}
+function selectType(t){type=t;reset()}
+function selectLevel(l){level=l;reset()}
+function reset(){
+  task=0;correct=0;attempts=0;
+  $('tri').classList.toggle('active',type===3);
+  $('quad').classList.toggle('active',type===4);
+  $('l1').classList.toggle('active',level===1);
+  $('l2').classList.toggle('active',level===2);
+  nextTask();
+}
+function stats(){
+  $('stats').textContent=
+  'Zadanie '+task+' | Poprawne odpowiedzi: '+correct+'/'+attempts;
+}
+function triangle(a,b){
+  const c=180-a-b;
+  const length=Math.sin(rad(b))/Math.sin(rad(c));
+  return [[0,0],[1,0],
+  [length*Math.cos(rad(a)),-length*Math.sin(rad(a))]];
+}
+function draw(points,labels){
+  const xs=points.map(p=>p[0]);
+  const ys=points.map(p=>p[1]);
+  const minX=Math.min(...xs),minY=Math.min(...ys);
+  const w=Math.max(...xs)-minX;
+  const h=Math.max(...ys)-minY;
+  const s=Math.min(260/w,190/h);
+  const P=points.map(([x,y])=>[
+  (x-minX)*s+(360-w*s)/2,
+  (y-minY)*s+(280-h*s)/2]);
+  let html='<polygon points="'+
+  P.map(p=>p.join(',')).join(' ')+
+  '" fill="#193638" stroke="#61bcb3" stroke-width="2.5"/>';
+  P.forEach((p,i)=>{
+    const prev=P[(i+P.length-1)%P.length];
+    const next=P[(i+1)%P.length];
+    const unit=q=>{
+      const x=q[0]-p[0],y=q[1]-p[1];
+      const d=Math.hypot(x,y);
+      return [x/d,y/d];
+    };
+    const u=unit(prev),v=unit(next);
+    const r=19;
+    const A=[p[0]+r*u[0],p[1]+r*u[1]];
+    const B=[p[0]+r*v[0],p[1]+r*v[1]];
+    const sweep=u[0]*v[1]-u[1]*v[0]>0?1:0;
+    const color=labels[i]==='α'?'#ffb45b':'#f4f4f4';
+    html+='<path d="M '+A.join(' ')+' A 19 19 0 0 '+sweep+' '+B.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2"/>';
+    const dx=u[0]+v[0],dy=u[1]+v[1];
+    const d=Math.hypot(dx,dy);
+    const x=p[0]+43*dx/d;
+    const y=p[1]+43*dy/d;
+    html+='<text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="17" font-weight="bold" text-anchor="middle" dominant-baseline="middle">'+labels[i]+'</text>';
+  });
+  $('drawing').innerHTML=html;
+}
+function nextTask(){
+  task++;
+  checked=false;
+  $('answer').value='';
+  $('feedback').textContent='';
+  let a,b,c,P,L;
+  if(type===3&&level===1){
+    a=rand(40,75);
+    b=rand(40,75);
+    solution=180-a-b;
+    P=triangle(a,b);
+    L=[a+'°',b+'°','α'];
+    help='Suma kątów w trójkącie wynosi 180°. Odejmij oba znane kąty.';
+  }else if(type===3){
+    a=rand(40,70);
+    c=180-2*a;
+    solution=a;
+    P=triangle(a,a);
+    L=['α','α',c+'°'];
+    help='W trójkącie równoramiennym kąty przy podstawie są równe. Odejmij znany kąt od 180° i podziel wynik przez 2.';
+  }else if(level===1){
+    a=rand(65,110);
+    b=rand(65,110);
+    c=rand(65,110);
+    solution=360-a-b-c;
+    const d=rad(180-b);
+    const e=rad(a);
+    const t=Math.sin(rad(solution))/Math.sin(rad(c));
+    const k=0.65;
+    const C=[1+k*Math.cos(d),-k*Math.sin(d)];
+    const f=rad(360-b-c);
+    const q=(C[1]*Math.cos(e)+C[0]*Math.sin(e))/
+    (Math.sin(f)*Math.cos(e)-Math.cos(f)*Math.sin(e));
+    const D=[C[0]+q*Math.cos(f),C[1]-q*Math.sin(f)];
+    P=[[0,0],[1,0],C,D];
+    L=[a+'°',b+'°',c+'°','α'];
+    help='Suma kątów w czworokącie wynosi 360°. Odejmij trzy znane kąty.';
+  }else{
+    a=rand(55,80);
+    solution=180-a;
+    const x=.75*Math.cos(rad(a));
+    const y=-.75*Math.sin(rad(a));
+    P=[[0,0],[1,0],[1+x,y],[x,y]];
+    L=[a+'°','α','',''];
+    help='Suma sąsiednich kątów w równoległoboku wynosi 180°.';
+  }
+  draw(P,L);
+  stats();
+}
+function hint(){
+  $('feedback').style.color='#ffcf8a';
+  $('feedback').textContent=help;
+}
+function check(){
+  if(checked)return;
+  const value=$('answer').value.trim();
+  if(value===''){
+    $('feedback').textContent='Najpierw wpisz odpowiedź.';
+    return;
+  }
+  attempts++;
+  checked=true;
+  if(Number(value)===solution){
+    correct++;
+    $('feedback').style.color='#8ed8cc';
+    $('feedback').textContent='Brawo! Świetna robota! 🐾';
+  }else{
+    $('feedback').style.color='#ffcf8a';
+    $('feedback').textContent='Poprawna odpowiedź: '+solution+'°. '+help;
+  }
+  stats();
+}
+$('answer').addEventListener('keydown',e=>{
+  if(e.key==='Enter')check();
+});
+</script>
+</body>
+  </html>
