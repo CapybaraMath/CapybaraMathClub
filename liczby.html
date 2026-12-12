@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liczby dodatnie i ujemne</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;padding:16px;
+background:#101a1b;color:#f4f4f4;
+font-family:Arial,sans-serif;
+}
+main{max-width:600px;margin:auto}
+h1{font-size:28px;color:#8ed8cc}
+h2{font-size:22px}
+.brand{color:#8ed8cc}
+button,a.back{
+border:0;border-radius:12px;
+padding:14px;font-size:17px;
+background:#304547;color:#fff;
+cursor:pointer;
+}
+a.back{
+display:inline-block;
+text-decoration:none;
+margin-bottom:15px;
+}
+.levels,.actions{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:8px;margin:12px 0;
+}
+button.active,button.primary{
+background:#8ed8cc;color:#101a1b;
+font-weight:bold;
+}
+.panel{
+background:#203032;
+border-radius:20px;
+padding:18px;margin-top:20px;
+}
+.expression{
+background:#101a1b;
+border-radius:14px;
+padding:35px 10px;
+text-align:center;
+font-size:clamp(23px,6vw,36px);
+font-weight:bold;
+line-height:1.6;
+color:#fff;
+overflow-wrap:anywhere;
+}
+input{
+width:100%;padding:16px;
+font-size:28px;
+background:#101a1b;color:white;
+border:1px solid #779090;
+border-radius:12px;
+}
+#feedback,#hint{
+font-size:18px;line-height:1.5;
+}
+#hint{color:#ffd18a}
+#feedback{min-height:28px}
+.good{color:#8ed8cc}
+.bad{color:#ffb19e}
+#stats{font-size:16px}
+#next{margin-top:12px}
+button:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="index.html">
+← Menu główne
+</a>
+<p class="brand">CapybaraMath Club</p>
+<h1>Liczby dodatnie i ujemne 🐾</h1>
+<p>Małe kroki, wielkie odkrycia!</p>
+
+<div class="levels">
+<button class="active" onclick="setLevel(1)">
+Poziom 1
+</button>
+<button onclick="setLevel(2)">
+Poziom 2
+</button>
+<button onclick="setLevel(3)">
+Poziom 3
+</button>
+<button onclick="setLevel(4)">
+Poziom 4
+</button>
+</div>
+
+<h2 id="topic"></h2>
+
+<div class="panel">
+<p id="stats"></p>
+<div class="expression" id="expression"></div>
+<h2>Oblicz wartość wyrażenia.</h2>
+
+<input id="answer" type="text"
+autocomplete="off"
+placeholder="Twój wynik"
+aria-label="Twój wynik">
+
+<div class="actions">
+<button class="primary" id="check"
+onclick="checkAnswer()">Sprawdź</button>
+<button onclick="showHint()">Podpowiedź</button>
+</div>
+
+<p id="feedback" aria-live="polite"></p>
+<p id="hint"></p>
+<button id="next" onclick="newTask()">
+Następne →
+</button>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>Math.floor(
+Math.random()*(b-a+1))+a;
+
+const pick=a=>a[rnd(0,a.length-1)];
+
+const fmt=n=>String(n).replace('-','−');
+const par=n=>n<0?'('+fmt(n)+')':fmt(n);
+
+const topics=[
+'',
+'Dodawanie i odejmowanie',
+'Mnożenie i dzielenie',
+'Działania mieszane',
+'Nawiasy i kolejność działań'
+];
+
+let level=1;
+let number=0;
+let correct=0;
+let total=0;
+let expected=0;
+let hint='';
+let counted=false;
+let solved=false;
+let previous='';
+
+function setLevel(n){
+level=n;
+number=0;
+correct=0;
+total=0;
+previous='';
+document.querySelectorAll('.levels button')
+.forEach((b,i)=>{
+b.classList.toggle('active',i===n-1);
+});
+newTask();
+}
+
+function stats(){
+$('stats').textContent=
+'Zadanie '+number+
+' | Poprawne odpowiedzi: '+
+correct+'/'+total;
+}
+
+function generate(){
+let a=rnd(-30,30);
+let b=rnd(-20,20);
+let c=rnd(-12,12);
+let d=rnd(-15,15);
+let m=rnd(2,12)*pick([-1,1]);
+let q=rnd(-12,12);
+let e='';
+
+if(level===1){
+if(rnd(0,1)){
+e=fmt(a)+' + '+par(b);
+expected=a+b;
+hint='Gdy liczby mają różne znaki, odejmij ich wartości bezwzględne. Wybierz znak liczby o większej wartości bezwzględnej. Gdy znaki są takie same, dodaj wartości bezwzględne i zachowaj wspólny znak.';
+}else{
+e=fmt(a)+' − '+par(b);
+expected=a-b;
+hint='Odejmowanie liczby zastąp dodawaniem liczby przeciwnej.';
+}
+}
+
+if(level===2){
+if(rnd(0,1)){
+e=fmt(c)+' · '+par(m);
+expected=c*m;
+}else{
+e=fmt(q*m)+' : '+par(m);
+expected=q;
+}
+hint='Jednakowe znaki dają wynik dodatni, różne znaki – ujemny. Pamiętaj, że zero pomnożone przez dowolną liczbę daje zero.';
+}
+
+if(level===3){
+switch(rnd(1,4)){
+case 1:
+e=fmt(a)+' + '+par(c)+' · '+par(m);
+expected=a+c*m;
+break;
+case 2:
+e=fmt(a)+' − '+par(c)+' · '+par(m);
+expected=a-c*m;
+break;
+case 3:
+e=fmt(q*m)+' : '+par(m)+' + '+par(b);
+expected=q+b;
+break;
+case 4:
+e=fmt(a)+' + '+par(b)+' − '+par(d);
+expected=a+b-d;
+break;
+}
+hint='Najpierw wykonaj mnożenie i dzielenie, a potem dodawanie i odejmowanie. Działania o tym samym priorytecie wykonuj od lewej do prawej.';
+}
+
+if(level===4){
+switch(rnd(1,4)){
+case 1:
+e=fmt(m)+' · ('+fmt(a)+' − '+par(b)+') + '+par(d);
+expected=m*(a-b)+d;
+break;
+case 2:
+e='('+fmt(a)+' + '+par(b)+') · '+par(m)+' − '+par(c);
+expected=(a+b)*m-c;
+break;
+case 3:
+e=fmt(a)+' − ('+fmt(b)+' + '+par(c)+') · '+par(m);
+expected=a-(b+c)*m;
+break;
+case 4:
+e='('+fmt(q*m-d)+' + '+par(d)+') : '+par(m)+' − '+par(b);
+expected=q-b;
+break;
+}
+hint='Najpierw oblicz wartość wyrażenia w nawiasie. Następnie wykonaj mnożenie lub dzielenie, a na końcu dodawanie i odejmowanie.';
+}
+return e;
+}
+
+function newTask(){
+let e;
+do{
+e=generate();
+}while(e===previous);
+
+previous=e;
+number++;
+counted=false;
+solved=false;
+
+$('topic').textContent=topics[level];
+$('expression').textContent=e;
+$('answer').value='';
+$('answer').disabled=false;
+$('check').disabled=false;
+$('feedback').textContent='';
+$('feedback').className='';
+$('hint').textContent='';
+stats();
+}
+
+function showHint(){
+$('hint').textContent='💡 '+hint;
+}
+
+function checkAnswer(){
+if(solved)return;
+
+let value=$('answer').value.trim()
+.replace(/[−–—]/g,'-');
+
+if(!/^[+-]?\d+$/.test(value)){
+$('feedback').className='bad';
+$('feedback').textContent=
+'Wpisz liczbę całkowitą.';
+return;
+}
+
+let ok=Number(value)===expected;
+
+if(!counted){
+total++;
+if(ok)correct++;
+counted=true;
+}
+
+if(ok){
+solved=true;
+$('feedback').className='good';
+$('feedback').textContent=pick([
+'Brawo! Świetna robota! 🐾',
+'Doskonale! Tak trzymaj!',
+'Super! Kapibara jest z Ciebie dumna!',
+'Świetnie Ci idzie!',
+'Zgadza się! Kolejny mały sukces!'
+]);
+$('check').disabled=true;
+$('answer').disabled=true;
+}else{
+$('feedback').className='bad';
+$('feedback').textContent=pick([
+'Jeszcze nie. Spróbuj ponownie!',
+'Spokojnie! Sprawdź znaki.',
+'Dasz radę! Skorzystaj z podpowiedzi.',
+'Pomyłki pomagają się uczyć. Spróbuj jeszcze raz!'
+]);
+}
+stats();
+}
+
+$('answer').addEventListener('keydown',e=>{
+if(e.key==='Enter')checkAnswer();
+});
+
+newTask();
+</script>
+</body>
+</html>
