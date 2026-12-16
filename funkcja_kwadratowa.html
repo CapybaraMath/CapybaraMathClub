@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CapybaraMath • Funkcja kwadratowa</title>
+<style>
+:root{color-scheme:dark;--bg:#101a1b;--panel:#202e30;--accent:#8ed8cc;--muted:#a3b9b8;--line:#3a5253;--text:#f1f8f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,sans-serif}main{max-width:780px;margin:auto;padding:20px 16px 40px}a{color:var(--accent);text-decoration:none}header{margin-bottom:20px}h1{font-size:clamp(28px,6vw,42px);line-height:1.15;margin:12px 0 4px}p{margin:8px 0}small,.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}.levels{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}button,select,input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:12px;background:#172425;color:var(--text);min-height:44px}button{cursor:pointer;font-weight:650}button:hover:not(:disabled){border-color:var(--accent)}button[aria-pressed=true],.primary{background:var(--accent);color:#112524;border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}select{width:100%;margin-top:7px}label{display:block;color:var(--muted);font-size:14px;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}.stat{background:#192627;border-radius:12px;padding:9px 5px;text-align:center;min-width:0}.stat strong{display:block;color:var(--accent);font-size:24px}.stat span{font-size:11px;line-height:1.15;display:block;overflow-wrap:anywhere}.math{font:clamp(25px,6vw,42px)/1.9 Georgia,serif;text-align:center;overflow-wrap:anywhere;padding:16px 0 20px}.math sup,.formula sup{font-size:.64em;line-height:0;vertical-align:super}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.88em;margin:0 .12em}.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .15em .12em}.frac>span:last-child{padding:.12em .15em 0}.answer-row{display:flex;gap:8px}input{width:100%;min-width:0;font-size:19px}input:focus,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions button{flex:1 1 124px}.feedback{min-height:28px;margin-top:10px;font-weight:650}.ok{color:#a7e8ad}.no{color:#ffc3a5}.help{border-left:3px solid var(--accent);padding:10px 12px;border-radius:4px;background:#172425;margin-top:10px}.help p{margin:6px 0}.formula{font:20px/1.8 Georgia,serif}summary{cursor:pointer;font-weight:650;color:var(--accent)}.formula-grid{display:grid;gap:8px;margin-top:12px}.formula-grid>div{border-bottom:1px solid var(--line);padding-bottom:8px}.formula-grid small{display:block;font:13px/1.4 system-ui} [hidden]{display:none!important}@media(min-width:650px){.levels{grid-template-columns:repeat(4,1fr)}.stat span{font-size:13px}.formula-grid{grid-template-columns:1fr 1fr}.panel{padding:22px}}@media(max-width:350px){.stats{grid-template-columns:repeat(2,1fr)}}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.choices button{font:19px/1.5 Georgia,serif;text-align:left;overflow-wrap:anywhere}.choices button[aria-pressed=true]{background:var(--accent);color:#112524}.graph{display:block;width:min(100%,360px);height:auto;margin:0 auto 15px;border-radius:10px;background:#172425}.math{line-height:1.55}.formula{overflow-wrap:anywhere} @media(max-width:420px){.choices{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><a href="index.html">← Menu główne</a><h1>CapybaraMath · Funkcja kwadratowa</h1><p class="muted">Liceum i technikum · Trenuj w swoim tempie</p></header>
+<section class="panel" aria-label="Wybór poziomu"><div class="levels" id="levels"></div><label for="topic">Rodzaj zadania</label><select id="topic"></select></section>
+<div class="stats" aria-label="Wyniki"><div class="stat"><strong id="solo">0</strong><span>Samodzielnie</span></div><div class="stat"><strong id="assisted">0</strong><span>Z pomocą podpowiedzi</span></div><div class="stat"><strong id="viewed">0</strong><span>Obejrzane rozwiązania</span></div><div class="stat"><strong id="skipped">0</strong><span>Pominięte</span></div></div>
+<section class="panel" aria-label="Zadanie"><p id="instruction" class="muted"></p><div id="question" class="math"></div><canvas id="graph" class="graph" width="360" height="360" aria-label="Wykres funkcji kwadratowej w układzie współrzędnych" hidden></canvas><div id="choices" class="choices" hidden></div>
+<div id="answerForm"><label for="answer" id="answerLabel">Twój wynik</label><div class="answer-row"><input id="answer" autocomplete="off" placeholder="Wpisz odpowiedź"><button class="primary" id="check" type="button">Sprawdź</button></div></div>
+<div id="feedback" aria-live="polite" class="feedback"></div>
+<div class="actions"><button type="button" id="hint">Podpowiedź</button><button type="button" id="solution">Pokaż rozwiązanie</button><button type="button" id="next">Następne →</button></div><div class="help" id="hintBox" hidden></div><div class="help" id="solutionBox" hidden></div>
+</section>
+<details class="panel"><summary>Wzory i przypomnienie</summary><div class="formula-grid" id="formulas"></div></details><button id="reset" type="button">Wyzeruj wyniki</button>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const nz=(n=4)=>pick(Array.from({length:2*n},(_,i)=>i<n?i-n:i-n+1));
+const N=x=>String(Object.is(x,-0)?0:x).replace('-','−').replace('.',',');
+const B=x=>x<0?'('+N(x)+')':N(x);
+const sup=(x,n)=>x+'<sup>'+n+'</sup>';
+const sq=x=>sup(x,2), X=sq('x');
+const frac=(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';
+const term=(v,s,first=false)=>v===0?'':(first?(v<0?'−':''):(v<0?' − ':' + '))+(Math.abs(v)===1&&s?'':Math.abs(v))+s;
+const poly=(a,b,c)=>term(a,X,true)+term(b,'x')+term(c,'');
+const shift=(x,v)=>v===0?x:x+(v>0?' − ':' + ')+Math.abs(v);
+const kan=(a,p,q)=>term(a,sq('('+shift('x',p)+')'),true)+term(q,'');
+const il=(a,r,s)=>term(a,'('+shift('x',r)+')('+shift('x',s)+')',true);
+const eqf=(a,b,c)=>'f(x) = '+poly(a,b,c);
+const vertex=(p,q)=>'('+N(p)+'; '+N(q)+')';
+const delta=(a,b,c)=>b*b-4*a*c;
+const ds=(a,b,c)=>'Δ = '+sq(B(b))+' − 4 · '+B(a)+' · '+B(c)+' = '+N(delta(a,b,c));
+const generated=()=>{let a=nz(3),p=R(-4,4),q=R(-6,6);return {a,p,q,b:-2*a*p,c:a*p*p+q}};
+const roots=()=>{let a=nz(3),r=R(-5,3),s=R(r+1,6);return {a,r,s,b:-a*(r+s),c:a*r*s,p:(r+s)/2,q:-a*(s-r)**2/4}};
+const T=(instruction,q,ans,h,s,kind='number',extra={})=>({instruction,q,ans,h,s,kind,...extra});
+const pair=(instruction,q,ans,h,s,unordered=false)=>T(instruction,q,ans,h,s,unordered?'roots':'pair');
+function choice(instruction,q,answer,wrong,h,s){
+ let options=[...new Set([answer,...wrong])];if(options.length<2)throw Error('Insufficient options');options=options.slice(0,4);
+ for(let i=options.length-1;i>0;i--){let j=R(0,i);[options[i],options[j]]=[options[j],options[i]]}
+ return T(instruction,q,String(options.indexOf(answer)),h,s,'choice',{options,answerText:answer});
+}
+const evalTask=()=>{let a=nz(4),b=R(-6,6),c=R(-8,8),x=R(-4,4),v=a*x*x+b*x+c;
+ return T('Oblicz wartość funkcji dla podanego argumentu.',eqf(a,b,c)+'<br>f('+N(x)+') = ?',v,'Podstaw '+N(x)+' zamiast x. Uważaj na kolejność działań.','f('+N(x)+') = '+N(a)+' · '+sq(B(x))+(b<0?' − ':' + ')+Math.abs(b)+' · '+B(x)+term(c,'')+' = '+N(v))};
+const coefTask=()=>{let a=nz(5),b=R(-8,8),c=R(-9,9),k=pick(['a','b','c']);return T('Odczytaj współczynnik '+k+' z postaci ogólnej.',eqf(a,b,c),{a,b,c}[k],'Postać ogólna: ax² + bx + c. Brakujący składnik ma współczynnik zero.','a = '+N(a)+', b = '+N(b)+', c = '+N(c))};
+const deltaTask=()=>{let a=nz(4),b=R(-9,9),c=R(-8,8);return T('Oblicz deltę.',eqf(a,b,c),delta(a,b,c),'Δ = b² − 4ac',ds(a,b,c))};
+const canonicalVertex=()=>{let {a,p,q}=generated();return pair('Podaj współrzędne wierzchołka (p; q).','f(x) = '+kan(a,p,q),[p,q],'W postaci kanonicznej a(x − p)² + q wierzchołek to (p; q).','W = '+vertex(p,q))};
+const graphVertex=()=>{let a=pick([-1,1]),p=R(-3,3),q=R(-4,4);return T('Odczytaj z wykresu współrzędne wierzchołka (p; q).','',[p,q],'Znajdź najniższy lub najwyższy punkt paraboli.','W = '+vertex(p,q),'pair',{graph:{a,p,q}})};
+const zeroCount=()=>{let a=nz(3),b=R(-7,7),c=R(-5,5);if(R(0,2)===0){b=2*a*R(-3,3);c=b*b/(4*a)}let d=delta(a,b,c),n=d>0?2:d===0?1:0;return T('Ile różnych rzeczywistych miejsc zerowych ma funkcja?',eqf(a,b,c),n,'Sprawdź znak delty: dodatnia – dwa, zero – jedno, ujemna – brak.',ds(a,b,c)+'<br>Liczba miejsc zerowych: '+n)};
+const axisTask=()=>{let a=nz(4),b=R(-9,9),c=R(-6,6),p=-b/(2*a);return T('Wyznacz oś symetrii paraboli. Wpisz liczbę p z równania x = p.',eqf(a,b,c),p,'Oś symetrii: x = −b/(2a).','p = '+frac(N(-b),N(2*a))+'; oś symetrii: x = '+rational(-b,2*a))};
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){let t=a%b;a=b;b=t}return a||1}
+function rational(a,b){if(b<0){a=-a;b=-b}let g=gcd(a,b);a/=g;b/=g;return b===1?N(a):(a<0?'−':'')+frac(Math.abs(a),b)}
+const rootTask=()=>{let {a,r,s,b,c}=roots();return pair('Oblicz oba miejsca zerowe. Oddziel je średnikiem.',eqf(a,b,c),[r,s],'Oblicz Δ, następnie użyj wzorów na x₁ i x₂.',ds(a,b,c)+'<br>x₁ = '+frac(N(-b)+' − '+N(Math.sqrt(delta(a,b,c))),N(2*a))+', x₂ = '+frac(N(-b)+' + '+N(Math.sqrt(delta(a,b,c))),N(2*a))+'<br>Miejsca zerowe: '+N(r)+'; '+N(s),true)};
+const factorRoots=()=>{let {a,r,s}=roots();return pair('Odczytaj miejsca zerowe z postaci iloczynowej. Oddziel je średnikiem.','f(x) = '+il(a,r,s),[r,s],'Iloczyn jest zerem, gdy co najmniej jeden czynnik jest zerem.','x₁ = '+N(r)+', x₂ = '+N(s),true)};
+const vertexTask=()=>{let {a,b,c,p,q}=generated();return pair('Wyznacz współrzędne wierzchołka (p; q).',eqf(a,b,c),[p,q],'Najpierw p = −b/(2a), następnie q = f(p).','p = '+frac(N(-b),N(2*a))+' = '+N(p)+'<br>q = f('+N(p)+') = '+N(q)+'<br>W = '+vertex(p,q))};
+const toCanonical=()=>{let {a,b,c,p,q}=generated();return choice('Wybierz postać kanoniczną funkcji.',eqf(a,b,c),kan(a,p,q),[kan(a,p+1,q),kan(a,p,q+1),kan(-a,p,q)],'Oblicz p = −b/(2a) oraz q = f(p).','p = '+frac(N(-b),N(2*a))+' = '+N(p)+', q = '+N(q)+'<br>f(x) = '+kan(a,p,q))};
+const toGeneral=()=>{let {a,b,c,p,q}=generated();return choice('Wybierz postać ogólną funkcji.','f(x) = '+kan(a,p,q),poly(a,b,c),[poly(a,b+2,c),poly(a,b,c+2),poly(-a,b,c)],'Rozwiń kwadrat dwumianu i zredukuj wyrazy podobne.','f(x) = '+term(a,'('+X+term(-2*p,'x')+term(p*p,'')+')',true)+term(q,'')+'<br>f(x) = '+poly(a,b,c))};
+const toFactor=()=>{let {a,b,c,r,s}=roots();return choice('Wybierz postać iloczynową.',eqf(a,b,c),il(a,r,s),[il(a,r+1,s+1),il(a,r,s+1),il(-a,r,s)],'Wyznacz miejsca zerowe i skorzystaj z a(x − x₁)(x − x₂).',ds(a,b,c)+'<br>Miejsca zerowe: '+N(r)+'; '+N(s)+'<br>f(x) = '+il(a,r,s))};
+const rangeTask=()=>{let {a,p,q}=generated(),up=a>0,ans=up?'['+N(q)+'; +∞)':'(−∞; '+N(q)+']';return choice('Wybierz zbiór wartości funkcji.','f(x) = '+kan(a,p,q),ans,[up?'(−∞; '+N(q)+']':'['+N(q)+'; +∞)',up?'('+N(q)+'; +∞)':'(−∞; '+N(q)+')','ℝ'],'Wierzchołek ma rzędną q. Znak a określa kierunek ramion.','W = '+vertex(p,q)+'. Ramiona są skierowane '+(up?'w górę':'w dół')+'.<br>Zbiór wartości: '+ans)};
+const monoTask=()=>{let {a,p,q}=generated(),inc=R(0,1),right=(a>0)===!!inc,ans=right?'['+N(p)+'; +∞)':'(−∞; '+N(p)+']';return choice('Wybierz maksymalny przedział, w którym funkcja jest '+(inc?'rosnąca':'malejąca')+'.','f(x) = '+kan(a,p,q),ans,[right?'(−∞; '+N(p)+']':'['+N(p)+'; +∞)','ℝ',right?'['+N(p+1)+'; +∞)':'(−∞; '+N(p-1)+']'],'Oś symetrii dzieli parabolę na dwie części. Zwróć uwagę na znak a.','Oś: x = '+N(p)+'. Ramiona '+(a>0?'w górę':'w dół')+'.<br>Przedział: '+ans)};
+const inequality=()=>{let {a,r,s,b,c}=roots(),positive=R(0,1),closed=R(0,1),outside=(a>0)===!!positive;
+ let inside=(cl)=> (cl?'[':'(')+N(r)+'; '+N(s)+(cl?']':')');
+ let out=cl=>'(−∞; '+N(r)+(cl?']':')')+' ∪ '+(cl?'[':'(')+N(s)+'; +∞)';
+ let answer=outside?out(closed):inside(closed),sign=positive?(closed?'≥':'&gt;'):(closed?'≤':'&lt;');
+ return choice('Rozwiąż nierówność kwadratową.',poly(a,b,c)+' '+sign+' 0',answer,[outside?inside(closed):out(closed),outside?out(!closed):inside(!closed),outside?inside(!closed):out(!closed)],'Oblicz miejsca zerowe, sprawdź znak a oraz czy końce należą do zbioru.',ds(a,b,c)+'<br>Miejsca zerowe: '+N(r)+'; '+N(s)+'. Ramiona '+(a>0?'w górę':'w dół')+'.<br>Rozwiązanie: '+answer)};
+const doubleInequality=()=>{let a=nz(3),p=R(-4,4),q=pick([0,0,1,-1,2,-2]),pos=R(0,1),cl=R(0,1);if(q!==0&&Math.sign(q)!==Math.sign(a))q=-q;
+ let s=pos?(cl?'≥':'&gt;'):(cl?'≤':'&lt;'),always=(a>0)===!!pos,ans=q!==0?(always?'ℝ':'∅'):always?(cl?'ℝ':'ℝ ∖ {'+N(p)+'}'):(cl?'{'+N(p)+'}':'∅');
+ return choice('Rozwiąż nierówność. Uważaj na liczbę miejsc zerowych.',kan(a,p,q)+' '+s+' 0',ans,['ℝ','∅','{'+N(p)+'}','ℝ ∖ {'+N(p)+'}'],'Kwadrat jest zawsze nieujemny. Sprawdź znak a oraz wartość w wierzchołku.','W = '+vertex(p,q)+'. '+(q===0?'Jedno miejsce zerowe: '+N(p)+'.':'Brak miejsc zerowych.')+'<br>Rozwiązanie: '+ans)};
+const fromVertexPoint=()=>{let {a,p,q}=generated(),x=p+nz(3),y=a*(x-p)**2+q;return T('Funkcja ma podany wierzchołek i przechodzi przez punkt P. Wyznacz współczynnik a.', 'W = '+vertex(p,q)+'<br>P = '+vertex(x,y),a,'Podstaw współrzędne P do wzoru a(x − p)² + q.',''+N(y)+' = a · '+sq('('+N(x)+' − '+B(p)+')')+term(q,'')+'<br>a = '+frac(N(y-q),String((x-p)**2))+' = '+N(a)+'<br>f(x) = '+kan(a,p,q))};
+const fromRootsPoint=()=>{let {a,r,s}=roots(),x=s+R(1,3),y=a*(x-r)*(x-s);return T('Podano miejsca zerowe i punkt P. Wyznacz współczynnik a w postaci iloczynowej.', 'x₁ = '+N(r)+', x₂ = '+N(s)+'<br>P = '+vertex(x,y),a,'Podstaw współrzędne P do a(x − x₁)(x − x₂).',N(y)+' = a · '+B(x-r)+' · '+B(x-s)+'<br>a = '+frac(N(y),N((x-r)*(x-s)))+' = '+N(a)+'<br>f(x) = '+il(a,r,s))};
+const extremum=()=>{let {a,p,q}=generated(),l=p+R(-4,1),r=l+R(2,5),max=R(0,1),v=x=>a*(x-p)**2+q,vals=[v(l),v(r)];if(p>=l&&p<=r)vals.push(q);let ans=max?Math.max(...vals):Math.min(...vals);return T('Wyznacz '+(max?'największą':'najmniejszą')+' wartość funkcji w podanym przedziale.','f(x) = '+kan(a,p,q)+'<br>x ∈ ['+N(l)+'; '+N(r)+']',ans,'Oblicz wartości na końcach przedziału. Jeśli wierzchołek należy do przedziału, uwzględnij także q.','f('+N(l)+') = '+N(v(l))+', f('+N(r)+') = '+N(v(r))+'<br>'+(p>=l&&p<=r?'f('+N(p)+') = '+N(q):'Wierzchołek poza przedziałem.')+'<br>Wynik: '+N(ans))};
+const paramDelta=()=>{let a=pick([1,2,3]),k=R(1,5),b=2*k*a,m=k*k*a;return T('Dla jakiej wartości parametru m równanie ma dokładnie jedno rozwiązanie rzeczywiste?',term(a,X,true)+term(b,'x')+' + m = 0',m,'Warunek: Δ = 0. Wyznacz m z równania b² − 4am = 0.','Δ = '+b*b+' − '+4*a+'m = 0<br>m = '+frac(b*b,4*a)+' = '+m)};
+const paramTwo=()=>{let a=pick([-3,-2,-1,1,2,3]),k=R(1,4),b=2*a*k,m=a*k*k,ans=a>0?'(−∞; '+N(m)+')':'('+N(m)+'; +∞)';return choice('Dla jakich m równanie ma dwa różne rozwiązania rzeczywiste?',term(a,X,true)+term(b,'x')+' + m = 0',ans,[a>0?'('+N(m)+'; +∞)':'(−∞; '+N(m)+')',a>0?'(−∞; '+N(m)+']':'['+N(m)+'; +∞)','{'+N(m)+'}'],'Dwa różne pierwiastki: Δ > 0. Przy dzieleniu przez liczbę ujemną odwróć znak nierówności.','Δ = '+b*b+term(-4*a,'m')+' &gt; 0<br>m '+(a>0?'&lt;':'&gt;')+' '+N(m)+'<br>'+ans)};
+const paramRoot=()=>{let a=nz(3),b=R(-6,6),r=nz(4),m=-a*r*r-b*r;return T('Dla jakiego m podana liczba jest miejscem zerowym funkcji?', 'f(x) = '+term(a,X,true)+term(b,'x')+' + m<br>x₀ = '+N(r),m,'Podstaw x₀ do funkcji i przyrównaj do zera.','0 = '+N(a)+' · '+sq(B(r))+(b<0?' − ':' + ')+Math.abs(b)+' · '+B(r)+' + m<br>m = '+N(m))};
+const paramAxis=()=>{let a=nz(4),c=R(-8,8),p=nz(4),m=-2*a*p;return T('Wyznacz m, dla którego parabola ma podaną oś symetrii.', 'f(x) = '+term(a,X,true)+' + mx'+term(c,'')+'<br>x = '+N(p),m,'Oś symetrii: x = −m/(2a).',N(p)+' = '+frac('−m',N(2*a))+'<br>m = '+N(-2*a)+' · '+B(p)+' = '+N(m))};
+const intersect=()=>{let {a,r,s,b,c}=roots(),d=nz(4),e=R(-5,5);return pair('Wyznacz argumenty punktów przecięcia paraboli i prostej. Oddziel średnikiem.', 'f(x) = '+poly(a,b+d,c+e)+'<br>g(x) = '+term(d,'x',true)+term(e,''),[r,s],'Przyrównaj f(x) i g(x), przenieś wszystko na jedną stronę.','f(x) − g(x) = 0<br>'+poly(a,b,c)+' = 0<br>'+ds(a,b,c)+'<br>x = '+N(r)+' lub x = '+N(s),true)};
+const vieta=()=>{let a=nz(3),r=R(-4,2),s=R(r+1,5),b=-a*(r+s),c=a*r*s,ans=r*r+s*s;return T('Oblicz sumę kwadratów miejsc zerowych bez wyznaczania ich osobno.',eqf(a,b,c)+'<br>'+sq('x₁')+' + '+sq('x₂')+' = ?',ans,'Skorzystaj ze wzorów Viète’a: x₁ + x₂ = −b/a, x₁x₂ = c/a oraz (x₁ + x₂)² − 2x₁x₂.','x₁ + x₂ = '+N(r+s)+', x₁x₂ = '+N(r*s)+'<br>'+sq(B(r+s))+' − 2 · '+B(r*s)+' = '+N(ans))};
+const levels=[
+ {name:'Rozgrzewka',topics:[['Współczynniki a, b, c',coefTask],['Wartość funkcji',evalTask],['Delta',deltaTask],['Wierzchołek z postaci kanonicznej',canonicalVertex],['Odczyt wierzchołka z wykresu',graphVertex],['Liczba miejsc zerowych',zeroCount]]},
+ {name:'Trening',topics:[['Oś symetrii',axisTask],['Miejsca zerowe – obliczenia',rootTask],['Miejsca zerowe – postać iloczynowa',factorRoots],['Wierzchołek z postaci ogólnej',vertexTask],['Postać kanoniczna',toCanonical],['Postać ogólna',toGeneral],['Postać iloczynowa',toFactor]]},
+ {name:'Wyzwanie egzaminacyjne',topics:[['Zbiór wartości',rangeTask],['Monotoniczność',monoTask],['Nierówności kwadratowe',inequality],['Nierówności bez dwóch różnych pierwiastków',doubleInequality],['Wzór z wierzchołka i punktu',fromVertexPoint],['Wzór z miejsc zerowych i punktu',fromRootsPoint],['Ekstremum na przedziale',extremum]]},
+ {name:'Tryb boga',topics:[['Parametr – jedno rozwiązanie',paramDelta],['Parametr – dwa rozwiązania',paramTwo],['Parametr – miejsce zerowe',paramRoot],['Parametr – oś symetrii',paramAxis],['Parabola i prosta',intersect],['Wzory Viète’a',vieta]]}
+];
+const formulas=[
+ ['f(x) = ax² + bx + c','Postać ogólna, a ≠ 0'],
+ ['Δ = b² − 4ac','Wyróżnik trójmianu'],
+ ['x₁ = '+frac('−b − √Δ','2a')+', x₂ = '+frac('−b + √Δ','2a'),'Miejsca zerowe dla Δ ≥ 0 (przy Δ = 0 są równe)'],
+ ['p = '+frac('−b','2a')+', q = '+frac('−Δ','4a'),'Wierzchołek W = (p; q), oś x = p'],
+ ['f(x) = a(x − p)² + q','Postać kanoniczna'],
+ ['f(x) = a(x − x₁)(x − x₂)','Postać iloczynowa dla Δ ≥ 0'],
+ ['a > 0: [q; +∞)<br>a < 0: (−∞; q]','Zbiór wartości (dziedzina ℝ)'],
+ ['x₁ + x₂ = '+frac('−b','a')+', x₁x₂ = '+frac('c','a'),'Wzory Viète’a dla rzeczywistych pierwiastków']
+];
+let level=0,topic=-1,current=null,hinted=false,done=false,stats={solo:0,assisted:0,viewed:0,skipped:0};
+function parse(s){s=s.trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s/g,'');if(!s)return NaN;let parts=s.split('/');if(parts.length>2||parts.some(x=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x)))return NaN;let value=Number(parts[0]);if(parts.length===2)value/=Number(parts[1]);return Number.isFinite(value)?value:NaN}
+function equal(v,a){return Number.isFinite(v)&&Math.abs(v-a)<=Math.max(1e-10,Math.abs(a)*1e-10)}
+function correct(raw,t){if(t.kind==='choice')return raw===t.ans;if(t.kind==='pair'||t.kind==='roots'){let str=raw.trim().replace(/^\(/,'').replace(/\)$/,'');let parts=str.split(';');if(parts.length!==2)return false;let v=parts.map(parse);return equal(v[0],t.ans[0])&&equal(v[1],t.ans[1])||t.kind==='roots'&&equal(v[1],t.ans[0])&&equal(v[0],t.ans[1]);}return equal(parse(raw),t.ans)}
+function update(){Object.keys(stats).forEach(k=>$(k).textContent=stats[k])}
+function finish(k){if(done)return;done=true;stats[k]++;update();$('check').disabled=true;$('answer').disabled=true;$('hint').disabled=true;Array.from($('choices').children).forEach(b=>b.disabled=true)}
+function abandon(){if(current&&!done)finish('skipped')}
+function chooseLevel(n){abandon();level=n;topic=-1;renderLevels();renderTopics();newTask()}
+function renderLevels(){$('levels').innerHTML='';levels.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.textContent=l.name;b.setAttribute('aria-pressed',String(i===level));b.addEventListener('click',()=>{if(i!==level)chooseLevel(i)});$('levels').append(b)})}
+function renderTopics(){$('topic').innerHTML='<option value="-1">Wszystkie rodzaje (losowo)</option>';levels[level].topics.forEach(([name],i)=>{const o=document.createElement('option');o.value=i;o.textContent=name;$('topic').append(o)});$('topic').value=topic}
+function drawGraph(g){const canvas=$('graph');canvas.hidden=!g;if(!g)return;const ctx=canvas.getContext('2d');const w=360,c=180,scale=24;const X=x=>c+x*scale,Y=y=>c-y*scale;ctx.clearRect(0,0,w,w);ctx.fillStyle='#172425';ctx.fillRect(0,0,w,w);ctx.lineWidth=1;ctx.strokeStyle='#344849';
+for(let i=-7;i<=7;i++){ctx.beginPath();ctx.moveTo(X(i),Y(-7));ctx.lineTo(X(i),Y(7));ctx.moveTo(X(-7),Y(i));ctx.lineTo(X(7),Y(i));ctx.stroke()}
+ctx.strokeStyle='#d2e0de';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(6,c);ctx.lineTo(354,c);ctx.moveTo(c,354);ctx.lineTo(c,6);ctx.moveTo(347,c-4);ctx.lineTo(354,c);ctx.lineTo(347,c+4);ctx.moveTo(c-4,13);ctx.lineTo(c,6);ctx.lineTo(c+4,13);ctx.stroke();ctx.fillStyle='#d2e0de';ctx.font='11px system-ui';ctx.textAlign='center';for(let i=-7;i<=7;i++){if(i===0)continue;ctx.fillText(String(i),X(i),c+14);ctx.fillText(String(i),c-11,Y(i)+4)}ctx.fillText('0',c-10,c+14);ctx.fillText('x',348,c-8);ctx.fillText('y',c+10,12);
+ctx.save();ctx.beginPath();ctx.rect(12,12,336,336);ctx.clip();ctx.beginPath();for(let i=0;i<=560;i++){let x=-7+i/40,y=g.a*(x-g.p)**2+g.q;i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y))}ctx.strokeStyle='#8ed8cc';ctx.lineWidth=3;ctx.stroke();ctx.restore();}
+let selected='';
+function newTask(){let t=levels[level].topics[topic<0?R(0,levels[level].topics.length-1):topic][1];let next=t();for(let i=0;i<8&&current&&next.q===current.q&&next.instruction===current.instruction&&JSON.stringify(next.graph)===JSON.stringify(current.graph);i++)next=t();current=next;hinted=false;done=false;selected='';$('question').innerHTML=current.q;$('question').hidden=!current.q;$('instruction').textContent=current.instruction;drawGraph(current.graph);$('answer').value='';$('answer').disabled=false;$('answer').hidden=current.kind==='choice';$('choices').hidden=current.kind!=='choice';$('choices').innerHTML='';$('answerLabel').textContent=current.kind==='choice'?'Wybierz odpowiedź':current.kind==='pair'?'Współrzędne (p; q)':current.kind==='roots'?'Miejsca zerowe':'Twój wynik';$('answer').placeholder=current.kind==='pair'||current.kind==='roots'?'np. −2; 3':'np. −2 lub 1/2';if(current.kind==='choice'){current.options.forEach((op,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<strong>'+String.fromCharCode(65+i)+'.</strong> '+op;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{if(done)return;selected=String(i);Array.from($('choices').children).forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))});$('choices').append(b)})}$('check').disabled=false;$('hint').disabled=false;$('solution').disabled=false;$('hintBox').hidden=true;$('solutionBox').hidden=true;$('feedback').textContent='';$('feedback').className='feedback'}
+function init(){renderLevels();renderTopics();$('formulas').innerHTML=formulas.map(([f,l])=>'<div class="formula">'+f+'<small>'+l+'</small></div>').join('');newTask();update();
+$('topic').addEventListener('change',()=>{abandon();topic=Number($('topic').value);newTask()});
+function checkAnswer(){if(done)return;const raw=current.kind==='choice'?selected:$('answer').value;if(!raw.trim()){$('feedback').textContent=current.kind==='choice'?'Wybierz odpowiedź.':'Wpisz odpowiedź.';$('feedback').className='feedback no';return;}if(correct(raw,current)){finish(hinted?'assisted':'solo');$('feedback').textContent=hinted?'Brawo! Z pomocą podpowiedzi.':'Brawo! Samodzielnie.';$('feedback').className='feedback ok'}else{$('feedback').textContent='Jeszcze nie. Spróbuj ponownie!';$('feedback').className='feedback no'}}
+$('check').addEventListener('click',checkAnswer);
+$('answer').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkAnswer()}});
+$('hint').addEventListener('click',()=>{if(done)return;hinted=true;$('hintBox').innerHTML='<strong>Podpowiedź</strong><p>'+current.h+'</p>';$('hintBox').hidden=false});
+$('solution').addEventListener('click',()=>{if(!done){finish('viewed');$('feedback').textContent='Rozwiązanie obejrzane. Przejdź do kolejnego zadania.';$('feedback').className='feedback'}$('solutionBox').innerHTML='<strong>Rozwiązanie</strong><p class="formula">'+current.s+'</p>';$('solutionBox').hidden=false;$('solution').disabled=true});
+$('next').addEventListener('click',()=>{abandon();newTask()});
+$('reset').addEventListener('click',()=>{if(confirm('Wyzerować wyniki i rozpocząć od nowa?')){stats={solo:0,assisted:0,viewed:0,skipped:0};update();newTask()}});
+}
+if(typeof document!=='undefined')init();
+</script></body></html>
