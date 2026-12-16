@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CapybaraMath • Potęgi</title>
+<style>
+:root{color-scheme:dark;--bg:#101a1b;--panel:#202e30;--accent:#8ed8cc;--muted:#a3b9b8;--line:#3a5253;--text:#f1f8f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,sans-serif}main{max-width:780px;margin:auto;padding:20px 16px 40px}a{color:var(--accent);text-decoration:none}header{margin-bottom:20px}h1{font-size:clamp(28px,6vw,42px);line-height:1.15;margin:12px 0 4px}p{margin:8px 0}small,.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}.levels{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}button,select,input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:12px;background:#172425;color:var(--text);min-height:44px}button{cursor:pointer;font-weight:650}button:hover:not(:disabled){border-color:var(--accent)}button[aria-pressed=true],.primary{background:var(--accent);color:#112524;border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}select{width:100%;margin-top:7px}label{display:block;color:var(--muted);font-size:14px;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}.stat{background:#192627;border-radius:12px;padding:9px 5px;text-align:center;min-width:0}.stat strong{display:block;color:var(--accent);font-size:24px}.stat span{font-size:11px;line-height:1.15;display:block;overflow-wrap:anywhere}.math{font:clamp(25px,6vw,42px)/1.9 Georgia,serif;text-align:center;overflow-wrap:anywhere;padding:16px 0 20px}.math sup,.formula sup{font-size:.64em;line-height:0;vertical-align:super}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.88em;margin:0 .12em}.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .15em .12em}.frac>span:last-child{padding:.12em .15em 0}.answer-row{display:flex;gap:8px}input{width:100%;min-width:0;font-size:19px}input:focus,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions button{flex:1 1 124px}.feedback{min-height:28px;margin-top:10px;font-weight:650}.ok{color:#a7e8ad}.no{color:#ffc3a5}.help{border-left:3px solid var(--accent);padding:10px 12px;border-radius:4px;background:#172425;margin-top:10px}.help p{margin:6px 0}.formula{font:20px/1.8 Georgia,serif}summary{cursor:pointer;font-weight:650;color:var(--accent)}.formula-grid{display:grid;gap:8px;margin-top:12px}.formula-grid>div{border-bottom:1px solid var(--line);padding-bottom:8px}.formula-grid small{display:block;font:13px/1.4 system-ui} [hidden]{display:none!important}@media(min-width:650px){.levels{grid-template-columns:repeat(4,1fr)}.stat span{font-size:13px}.formula-grid{grid-template-columns:1fr 1fr}.panel{padding:22px}}@media(max-width:350px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body><main>
+<header><a href="index.html">← Menu główne</a><h1>CapybaraMath · Potęgi</h1><p class="muted">Klasa 8 · Trenuj w swoim tempie</p></header>
+<section class="panel" aria-label="Wybór poziomu"><div class="levels" id="levels"></div><label for="topic">Rodzaj zadania</label><select id="topic"></select></section>
+<div class="stats" aria-label="Wyniki"><div class="stat"><strong id="solo">0</strong><span>Samodzielnie</span></div><div class="stat"><strong id="assisted">0</strong><span>Z pomocą podpowiedzi</span></div><div class="stat"><strong id="viewed">0</strong><span>Obejrzane rozwiązania</span></div><div class="stat"><strong id="skipped">0</strong><span>Pominięte</span></div></div>
+<section class="panel" aria-label="Zadanie"><p id="instruction" class="muted"></p><div id="question" class="math"></div>
+<div id="answerForm"><label for="answer" id="answerLabel">Twój wynik</label><div class="answer-row"><input id="answer" autocomplete="off" placeholder="Wpisz odpowiedź"><button class="primary" id="check" type="button">Sprawdź</button></div></div>
+<div id="feedback" aria-live="polite" class="feedback"></div>
+<div class="actions"><button type="button" id="hint">Podpowiedź</button><button type="button" id="solution">Pokaż rozwiązanie</button><button type="button" id="next">Następne →</button></div><div class="help" id="hintBox" hidden></div><div class="help" id="solutionBox" hidden></div>
+</section>
+<details class="panel"><summary>Wzory i przypomnienie</summary><div class="formula-grid" id="formulas"></div></details><button id="reset" type="button">Wyzeruj wyniki</button>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const p=(a,n)=>a+'<sup>'+n+'</sup>';
+const B=a=>a<0?'(−'+Math.abs(a)+')':String(a);
+const P=(a,n)=>p(B(a),String(n).replace('-','−'));
+const F=(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';
+const M=' · ', D=' : ', eq=' = ';
+const N=x=>String(x).replace('-','−');
+const task=(q,ans,h,s,kind='number',instruction='Oblicz wartość wyrażenia.')=>({q,ans,h,s,kind,instruction});
+const exp=(q,n,h,s,a)=>task(q,n,h,s,'exponent','Zapisz w postaci potęgi o podstawie '+a+'. Wpisz tylko wykładnik.');
+const levels=[
+ {name:'Rozgrzewka',topics:[
+ ['Wartość potęgi',()=>{let a=R(2,9),n=R(2,3);return task(P(a,n),a**n,'Pomnóż podstawę przez siebie '+n+' razy.',P(a,n)+eq+Array(n).fill(a).join(M)+eq+a**n)}],
+ ['Ujemna podstawa i nawiasy',()=>{let a=R(2,7),n=R(2,4),br=R(0,1),q=br?P(-a,n):'−'+P(a,n),ans=br?(-a)**n:-(a**n);return task(q,ans,br?'Sprawdź parzystość wykładnika. Nawias obejmuje znak minus.':'Najpierw oblicz potęgę, a potem zmień znak.',q+eq+(br?Array(n).fill(B(-a)).join(M):'−('+a**n+')')+eq+N(ans))}],
+ ['Wykładnik 0 lub 1',()=>{let a=pick([-9,-5,-2,2,4,7,10]),n=R(0,1);return task(P(a,n),a**n,n===0?'Każda niezerowa liczba do potęgi zerowej jest równa 1.':'Potęga o wykładniku 1 jest równa podstawie.',P(a,n)+eq+N(a**n))}],
+ ['Potęga ułamka',()=>{let a=R(1,3),b=R(a+1,7),n=R(2,3);return task(p('('+F(a,b)+')',n),a**n/b**n,'Podnieś osobno licznik i mianownik do potęgi.',p('('+F(a,b)+')',n)+eq+F(P(a,n),P(b,n))+eq+F(a**n,b**n),'number','Oblicz. Możesz wpisać ułamek, np. 1/4.')}]
+ ]},
+ {name:'Trening',topics:[
+ ['Mnożenie potęg',()=>{let a=R(2,9),m=R(2,8),n=R(1,6);return exp(P(a,m)+M+P(a,n),m+n,'Dodaj wykładniki przy tej samej podstawie.',P(a,m)+M+P(a,n)+eq+p(a,m+' + '+n)+eq+P(a,m+n),a)}],
+ ['Dzielenie potęg',()=>{let a=R(2,9),m=R(3,10),n=R(1,m);return exp(F(P(a,m),P(a,n)),m-n,'Odejmij wykładnik mianownika od wykładnika licznika.',F(P(a,m),P(a,n))+eq+p(a,m+' − '+n)+eq+P(a,m-n),a)}],
+ ['Potęga potęgi',()=>{let a=R(2,9),m=R(2,5),n=R(2,4);return exp(p('('+P(a,m)+')',n),m*n,'Pomnóż wykładniki.',p('('+P(a,m)+')',n)+eq+p(a,m+' · '+n)+eq+P(a,m*n),a)}],
+ ['Potęga iloczynu i ilorazu',()=>{let a=R(2,5),b=R(2,4),n=R(2,3),div=R(0,1);if(div){let k=a*b;return task(F(P(k,n),P(b,n)),a**n,'Przy jednakowych wykładnikach podziel podstawy.',F(P(k,n),P(b,n))+eq+p('('+k+D+b+')',n)+eq+P(a,n)+eq+a**n)}return task(P(a,n)+M+P(b,n),(a*b)**n,'Pomnóż podstawy, zachowując wykładnik.',P(a,n)+M+P(b,n)+eq+p('('+a+M+b+')',n)+eq+P(a*b,n)+eq+(a*b)**n)}]
+ ]},
+ {name:'Wyzwanie egzaminacyjne',topics:[
+ ['Sprowadzanie do wspólnej podstawy',()=>{let a=R(2,3),m=R(2,4),n=R(2,4),k=R(1,6);return exp(P(a**m,n)+M+P(a,k),m*n+k,'Zapisz '+a**m+' jako '+P(a,m)+', a następnie użyj praw działań na potęgach.',P(a**m,n)+M+P(a,k)+eq+p('('+P(a,m)+')',n)+M+P(a,k)+eq+P(a,m*n)+M+P(a,k)+eq+P(a,m*n+k),a)}],
+ ['Porównywanie potęg',()=>{let a=R(2,3),m=R(2,3),n=R(2,4),k=m*n+R(-2,2),left=P(a**m,n),right=P(a,k),sign=m*n===k?'=':m*n>k?'>':'<';return task(left+'　?　'+right,sign,'Sprowadź obie potęgi do podstawy '+a+' i porównaj wykładniki.',left+eq+P(a,m*n)+'; '+right+eq+P(a,k)+'<br>'+P(a,m*n)+' '+(sign==='<'?'&lt;':sign==='>'?'&gt;':'=')+' '+P(a,k),'compare','Porównaj. Wpisz znak <, > lub =.')}],
+ ['Upraszczanie wyrażeń',()=>{let a=R(2,5),m=R(3,6),n=R(2,4),k=R(1,m*n-1);return exp(F(p('('+P(a,m)+')',n),P(a,k)),m*n-k,'Najpierw pomnóż wykładniki w liczniku, potem odejmij wykładnik mianownika.',F(p('('+P(a,m)+')',n),P(a,k))+eq+F(P(a,m*n),P(a,k))+eq+P(a,m*n-k),a)}],
+ ['Notacja wykładnicza',()=>{let a=R(1,9),b=R(1,9),n=R(3,7),num=(a*10+b)*10**(n-1);return task(String(num).replace(/\B(?=(\d{3})+(?!\d))/g,' '),n,'Przesuń przecinek tak, aby przed nim została jedna niezerowa cyfra.',num+eq+a+','+b+M+P(10,n),'exponent','Zapisz liczbę w notacji wykładniczej: '+a+','+b+' · 10ⁿ. Wpisz n.')}]
+ ]},
+ {name:'Tryb boga',topics:[
+ ['Wielodziałaniowe',()=>{let a=R(2,3),m=R(2,3),n=R(2,4),k=R(2,4),d=R(1,m*n+k);let top=p('('+P(a,m)+')',n)+M+P(a**2,k);return exp(F(top,P(a,d)),m*n+2*k-d,'Sprowadź wszystko do podstawy '+a+'. W liczniku dodaj wykładniki, następnie odejmij wykładnik mianownika.',F(top,P(a,d))+eq+F(P(a,m*n)+M+P(a,2*k),P(a,d))+eq+P(a,m*n+2*k-d),a)}],
+ ['Ujemny wykładnik',()=>{let a=R(2,5),n=R(1,4);return task(P(a,-n),1/a**n,'Ujemny wykładnik oznacza odwrotność: '+p('a','−n')+eq+F(1,p('a','n'))+'.',P(a,-n)+eq+F(1,P(a,n))+eq+F(1,a**n),'number','Oblicz. Możesz wpisać ułamek, np. 1/8.')}],
+ ['Mieszane prawa potęg',()=>{let a=R(2,3),m=R(2,4),n=R(2,4),k=R(1,4),d=m*n+2*k+R(1,4),ans=m*n+2*k-d;return exp(F(p('('+P(a,m)+')',n)+M+P(a**2,k),P(a,d)),ans,'Zamień podstawę '+a**2+' na '+P(a,2)+'. Odejmij wykładnik mianownika, nawet jeśli wynik będzie ujemny.',F(P(a,m*n)+M+P(a,2*k),P(a,d))+eq+p(a,m*n+' + '+2*k+' − '+d)+eq+P(a,ans),a)}],
+ ['Potęgi i kolejność działań',()=>{let a=R(2,4),n=R(2,3),b=R(2,5),c=R(1,5),v=(-a)**n-b**2+c;return task(P(-a,n)+' − '+P(b,2)+' + '+c,v,'Najpierw oblicz obie potęgi. Uważaj na znak ujemnej podstawy.',P(-a,n)+' − '+P(b,2)+' + '+c+eq+N((-a)**n)+' − '+b**2+' + '+c+eq+N(v))}]
+ ]}
+];
+const formulas=[
+ [p('a','m')+M+p('a','n')+eq+p('a','m+n'),'Mnożenie potęg o tej samej podstawie'],
+ [F(p('a','m'),p('a','n'))+eq+p('a','m−n'),'Dzielenie, a ≠ 0'],
+ [p('('+p('a','m')+')','n')+eq+p('a','mn'),'Potęga potęgi'],
+ [p('(ab)','n')+eq+p('a','n')+M+p('b','n'),'Potęga iloczynu'],
+ [p('('+F('a','b')+')','n')+eq+F(p('a','n'),p('b','n')),'Potęga ilorazu, b ≠ 0'],
+ [p('a','0')+eq+'1, '+p('a','1')+eq+'a','Dla a ≠ 0 w pierwszym wzorze'],
+ [p('a','−n')+eq+F(1,p('a','n')),'Rozszerzenie – ujemny wykładnik, a ≠ 0']
+];
+let level=0,topic=-1,current=null,hinted=false,done=false,stats={solo:0,assisted:0,viewed:0,skipped:0};
+function parse(s){s=s.trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s/g,'');if(!s)return NaN;let parts=s.split('/');if(parts.length>2||parts.some(x=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x)))return NaN;let value=Number(parts[0]);if(parts.length===2)value/=Number(parts[1]);return Number.isFinite(value)?value:NaN}
+function correct(raw,t){if(t.kind==='compare')return raw.trim()===t.ans;const v=parse(raw);return Number.isFinite(v)&&Math.abs(v-t.ans)<=Math.max(1e-12,Math.abs(t.ans)*1e-10)}
+function update(){Object.keys(stats).forEach(k=>$(k).textContent=stats[k])}
+function finish(k){if(done)return;done=true;stats[k]++;update();$('check').disabled=true;$('answer').disabled=true;$('hint').disabled=true}
+function abandon(){if(current&&!done)finish('skipped')}
+function chooseLevel(n){abandon();level=n;topic=-1;renderLevels();renderTopics();newTask()}
+function renderLevels(){$('levels').innerHTML='';levels.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.textContent=l.name;b.setAttribute('aria-pressed',String(i===level));b.addEventListener('click',()=>{if(i!==level)chooseLevel(i)});$('levels').append(b)})}
+function renderTopics(){$('topic').innerHTML='<option value="-1">Wszystkie rodzaje (losowo)</option>';levels[level].topics.forEach(([name],i)=>{const o=document.createElement('option');o.value=i;o.textContent=name;$('topic').append(o)});$('topic').value=topic}
+function newTask(){let t=levels[level].topics[topic<0?R(0,levels[level].topics.length-1):topic][1];let next=t();for(let i=0;i<8&&current&&next.q===current.q&&next.instruction===current.instruction;i++)next=t();current=next;hinted=false;done=false;$('question').innerHTML=current.q;$('instruction').textContent=current.instruction;$('answer').value='';$('answer').disabled=false;$('answer').inputMode=current.kind==='compare'?'text':'text';$('answer').placeholder=current.kind==='compare'?'<, > lub =':current.kind==='exponent'?'np. 5':'np. 16 lub 1/4';$('answerLabel').textContent=current.kind==='exponent'?'Wykładnik':current.kind==='compare'?'Znak':'Twój wynik';$('check').disabled=false;$('hint').disabled=false;$('solution').disabled=false;$('hintBox').hidden=true;$('solutionBox').hidden=true;$('feedback').textContent='';$('feedback').className='feedback'}
+function init(){renderLevels();renderTopics();$('formulas').innerHTML=formulas.map(([f,l])=>'<div class="formula">'+f+'<small>'+l+'</small></div>').join('');newTask();update();
+$('topic').addEventListener('change',()=>{abandon();topic=Number($('topic').value);newTask()});
+function checkAnswer(){if(done)return;const raw=$('answer').value;if(!raw.trim()){$('feedback').textContent='Wpisz odpowiedź.';$('feedback').className='feedback no';return;}if(correct(raw,current)){finish(hinted?'assisted':'solo');$('feedback').textContent=hinted?'Brawo! Z pomocą podpowiedzi.':'Brawo! Samodzielnie.';$('feedback').className='feedback ok'}else{$('feedback').textContent='Jeszcze nie. Spróbuj ponownie!';$('feedback').className='feedback no'}}
+$('check').addEventListener('click',checkAnswer);
+$('answer').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkAnswer()}});
+$('hint').addEventListener('click',()=>{if(done)return;hinted=true;$('hintBox').innerHTML='<strong>Podpowiedź</strong><p>'+current.h+'</p>';$('hintBox').hidden=false});
+$('solution').addEventListener('click',()=>{if(!done){finish('viewed');$('feedback').textContent='Rozwiązanie obejrzane. Przejdź do kolejnego zadania.';$('feedback').className='feedback'}$('solutionBox').innerHTML='<strong>Rozwiązanie</strong><p class="formula">'+current.s+'</p>';$('solutionBox').hidden=false;$('solution').disabled=true});
+$('next').addEventListener('click',()=>{abandon();newTask()});
+$('reset').addEventListener('click',()=>{if(confirm('Wyzerować wyniki i rozpocząć od nowa?')){stats={solo:0,assisted:0,viewed:0,skipped:0};update();newTask()}});
+}
+if(typeof document!=='undefined')init();
+</script></body></html>
