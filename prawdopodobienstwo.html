@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CapybaraMath • Prawdopodobieństwo</title>
+<style>
+:root{color-scheme:dark;--bg:#101a1b;--panel:#202e30;--accent:#8ed8cc;--muted:#a3b9b8;--line:#3a5253;--text:#f1f8f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,sans-serif}main{max-width:780px;margin:auto;padding:20px 16px 40px}a{color:var(--accent);text-decoration:none}header{margin-bottom:20px}h1{font-size:clamp(28px,6vw,42px);line-height:1.15;margin:12px 0 4px}p{margin:8px 0}small,.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}.levels{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}button,select,input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:12px;background:#172425;color:var(--text);min-height:44px}button{cursor:pointer;font-weight:650}button:hover:not(:disabled){border-color:var(--accent)}button[aria-pressed=true],.primary{background:var(--accent);color:#112524;border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}select{width:100%;margin-top:7px}label{display:block;color:var(--muted);font-size:14px;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}.stat{background:#192627;border-radius:12px;padding:9px 5px;text-align:center;min-width:0}.stat strong{display:block;color:var(--accent);font-size:24px}.stat span{font-size:11px;line-height:1.15;display:block;overflow-wrap:anywhere}.math{font:clamp(25px,6vw,42px)/1.9 Georgia,serif;text-align:center;overflow-wrap:anywhere;padding:16px 0 20px}.math sup,.formula sup{font-size:.64em;line-height:0;vertical-align:super}.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.88em;margin:0 .12em}.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .15em .12em}.frac>span:last-child{padding:.12em .15em 0}.answer-row{display:flex;gap:8px}input{width:100%;min-width:0;font-size:19px}input:focus,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions button{flex:1 1 124px}.feedback{min-height:28px;margin-top:10px;font-weight:650}.ok{color:#a7e8ad}.no{color:#ffc3a5}.help{border-left:3px solid var(--accent);padding:10px 12px;border-radius:4px;background:#172425;margin-top:10px}.help p{margin:6px 0}.formula{font:20px/1.8 Georgia,serif}summary{cursor:pointer;font-weight:650;color:var(--accent)}.formula-grid{display:grid;gap:8px;margin-top:12px}.formula-grid>div{border-bottom:1px solid var(--line);padding-bottom:8px}.formula-grid small{display:block;font:13px/1.4 system-ui} [hidden]{display:none!important}@media(min-width:650px){.levels{grid-template-columns:repeat(4,1fr)}.stat span{font-size:13px}.formula-grid{grid-template-columns:1fr 1fr}.panel{padding:22px}}@media(max-width:350px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+.levels{grid-template-columns:repeat(3,1fr)}
+.problem{font:clamp(19px,4.7vw,25px)/1.55 system-ui;text-align:left;padding:10px 0 16px}
+.problem p{margin:0 0 12px}.problem strong{color:var(--accent)}
+.objects{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:16px 0}
+.ball{width:26px;height:26px;border-radius:50%;border:2px solid #ffffff44;display:inline-block}
+.red{background:#e56b6f}.blue{background:#5498e8}.green{background:#58b588}.yellow{background:#e8c85b}
+.die{font-size:clamp(34px,10vw,56px);line-height:1.1;color:#f1f8f6}.coin{border:2px solid #ffdc7f;background:#d9aa48;color:#382500;font-weight:800;border-radius:50%;width:52px;height:52px;display:grid;place-items:center}
+.numberChip{border:1px solid var(--line);border-radius:8px;padding:5px 10px;min-width:36px;text-align:center;background:#172425}
+.legend{font-size:14px;color:var(--muted);text-align:center}.formula{font:18px/1.65 system-ui}.formula-grid{grid-template-columns:1fr!important}
+.help .frac{font:inherit}.help p{line-height:1.6}.options{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.options button{flex:1}
+@media(max-width:450px){.levels button{padding:10px 4px;font-size:13px}.stat span{font-size:11px}}
+</style>
+</head>
+<body><main>
+<header><a href="index.html">← Menu główne</a><h1>CapybaraMath · Prawdopodobieństwo</h1><p class="muted">Klasa 8 · Trenuj w swoim tempie</p></header>
+<section class="panel" aria-label="Wybór poziomu"><div class="levels" id="levels"></div><label for="topic">Rodzaj zadania</label><select id="topic"></select></section>
+<div class="stats" aria-label="Wyniki"><div class="stat"><strong id="solo">0</strong><span>Samodzielnie</span></div><div class="stat"><strong id="assisted">0</strong><span>Z pomocą podpowiedzi</span></div><div class="stat"><strong id="viewed">0</strong><span>Obejrzane rozwiązania</span></div><div class="stat"><strong id="skipped">0</strong><span>Pominięte</span></div></div>
+<section class="panel" aria-label="Zadanie"><p id="instruction" class="muted"></p><div id="question" class="problem"></div>
+<div id="options" class="options" hidden></div><div id="answerForm"><label for="answer" id="answerLabel">Twój wynik</label><div class="answer-row"><input id="answer" autocomplete="off" placeholder="Wpisz odpowiedź"><button class="primary" id="check" type="button">Sprawdź</button></div></div>
+<div id="feedback" aria-live="polite" class="feedback"></div>
+<div class="actions"><button type="button" id="hint">Podpowiedź</button><button type="button" id="solution">Pokaż rozwiązanie</button><button type="button" id="next">Następne →</button></div><div class="help" id="hintBox" hidden></div><div class="help" id="solutionBox" hidden></div>
+</section>
+<details class="panel"><summary>Wzory i przypomnienie</summary><div class="formula-grid" id="formulas"></div></details><button id="reset" type="button">Wyzeruj wyniki</button>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const F=(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';
+const frac=(a,b)=>{let g=gcd(a,b);return b/g===1?String(a/g):F(a/g,b/g)};
+const calc=(a,b)=>'P(A) = '+F(a,b)+(a===0||a===b||gcd(a,b)>1?' = '+frac(a,b):'');
+const COLORS=[['czerwona','czerwonych','czerwone','red'],['niebieska','niebieskich','niebieskie','blue'],['zielona','zielonych','zielone','green'],['żółta','żółtych','żółte','yellow']];
+const balls=(counts)=>'<div class="objects" aria-label="'+counts.map((n,i)=>n+' '+COLORS[i][1]+' kulek').join(', ')+'">'+counts.map((n,i)=>Array.from({length:n},()=>'<span aria-hidden="true" class="ball '+COLORS[i][3]+'"></span>').join('')).join('')+'</div>';
+const dice=()=>'<div class="objects" aria-label="Ściany kostki: 1, 2, 3, 4, 5, 6">'+['⚀','⚁','⚂','⚃','⚄','⚅'].map(x=>'<span class="die" aria-hidden="true">'+x+'</span>').join('')+'</div>';
+const coins=()=>'<div class="objects"><span class="coin" aria-label="Orzeł">O</span><span class="coin" aria-label="Reszka">R</span></div>';
+const chips=a=>'<div class="objects">'+a.map(n=>'<span class="numberChip">'+n+'</span>').join('')+'</div>';
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const T=(q,a,b,h,s,kind='prob',choices=null)=>({q,a,b,h,s,kind,choices});
+const prob=(q,a,b,h,steps)=>T(q,a,b,h,steps+'<br>'+calc(a,b));
+const number=(q,a,h,s)=>T(q,a,1,h,s,'number');
+const tf=(q,yes,h,s)=>T(q,yes?1:0,1,h,s,'choice',['Prawda','Fałsz']);
+function ballText(c){return c.map((n,i)=>n+' '+(n>=2&&n<=4?COLORS[i][2]:COLORS[i][1])+' '+(n>=2&&n<=4?'kulki':'kulek')).join(', ')}
+function basicCoin(){let o=pick(['orła','reszki']);return prob('Rzucamy uczciwą monetą.'+coins()+'<strong>Jakie jest prawdopodobieństwo wyrzucenia '+o+'?</strong>',1,2,'Są dwa jednakowo prawdopodobne wyniki: orzeł i reszka.','Wszystkich wyników: 2. Sprzyja dokładnie jeden wynik.')}
+function dieTask(){let k=R(1,6),type=R(0,4),list,desc;
+ if(type===0){list=[k];desc='liczba oczek równa '+k}
+ else if(type===1){list=range(1,6).filter(n=>n>k);desc='liczba oczek większa niż '+k}
+ else if(type===2){list=range(1,6).filter(n=>n<k);desc='liczba oczek mniejsza niż '+k}
+ else if(type===3){list=[2,4,6];desc='parzysta liczba oczek'}
+ else {list=[1,3,5];desc='nieparzysta liczba oczek'}
+ return prob('Rzucamy raz uczciwą sześcienną kostką.'+dice()+'<strong>Oblicz prawdopodobieństwo zdarzenia: '+desc+'.</strong>',list.length,6,'Wypisz wyniki od 1 do 6, które spełniają warunek.','Wyniki sprzyjające: '+(list.join(', ')||'brak')+'. Wszystkich wyników jest 6.')}
+function simpleBalls(){let c=[R(3,7),R(3,7),R(2,5)],i=R(0,2),n=c.reduce((a,b)=>a+b);return prob('W pudełku jest '+ballText(c)+'. Losujemy jedną kulkę.'+balls(c)+'<strong>Jakie jest prawdopodobieństwo, że wylosowana kulka będzie '+COLORS[i][0]+'?</strong>',c[i],n,'Policz kulki wybranego koloru i wszystkie kulki.','Liczba kulek w pudełku: '+c.join(' + ')+' = '+n+'. Kulek wybranego koloru: '+c[i]+'.')}
+function simpleNumbers(){let a=R(1,7),b=a+R(7,14),d=R(2,5),l=range(a,b),ok=l.filter(n=>n%d===0);return prob('Losujemy jedną z poniższych kart.'+chips(l)+'<strong>Jakie jest prawdopodobieństwo wylosowania liczby podzielnej przez '+d+'?</strong>',ok.length,l.length,'Znajdź wszystkie wielokrotności liczby '+d+' na kartach.','Wyniki sprzyjające: '+(ok.join(', ')||'brak')+'. Wszystkich kart: '+l.length+'.')}
+function certain(){let k=R(0,2),word=['większą niż 6','mniejszą niż 7','równą 1'][k],a=[0,6,1][k];return prob('Rzucamy raz uczciwą sześcienną kostką.'+dice()+'<strong>Oblicz prawdopodobieństwo, że liczba oczek będzie ' +word+'.</strong>',a,6,'Przypomnij sobie, jakie wyniki mogą wypaść na kostce.','Wyników sprzyjających jest '+a+' z 6 możliwych.')}
+function complement(){let c=[R(3,10),R(3,10),R(2,7)],i=R(0,2),n=c.reduce((a,b)=>a+b);return prob('W worku jest '+ballText(c)+'. Losujemy jedną kulkę.'+balls(c)+'<strong>Oblicz prawdopodobieństwo, że kulka NIE będzie '+COLORS[i][0]+'.</strong>',n-c[i],n,'Możesz odjąć od wszystkich kulek kulki tego koloru.','Wszystkich kulek jest '+n+'. Zdarzeniu sprzyja '+n+' − '+c[i]+' = '+(n-c[i])+' kulek.')}
+function twoColors(){let c=[R(2,7),R(2,7),R(2,7),R(2,7)],i=R(0,3),j=pick(range(0,3).filter(x=>x!==i)),n=c.reduce((a,b)=>a+b);return prob('W pojemniku jest '+ballText(c)+'. Losujemy jedną kulkę.'+balls(c)+'<strong>Jakie jest prawdopodobieństwo, że kulka będzie '+COLORS[i][0]+' lub '+COLORS[j][0]+'?</strong>',c[i]+c[j],n,'Dodaj liczby kulek w dwóch wskazanych kolorach.','Liczba kulek sprzyjających: '+c[i]+' + '+c[j]+' = '+(c[i]+c[j])+'. Wszystkich kulek: '+n+'.')}
+function primes(){let a=R(1,15),b=a+R(9,20),nums=range(a,b),isprime=n=>n>1&&range(2,Math.max(1,Math.floor(Math.sqrt(n)))).every(d=>n%d!==0),ok=nums.filter(isprime);return prob('Losujemy jedną liczbę całkowitą spośród liczb od '+a+' do '+b+' włącznie.<br><br><strong>Oblicz prawdopodobieństwo wylosowania liczby pierwszej.</strong>',ok.length,nums.length,'Liczba pierwsza ma dokładnie dwa dodatnie dzielniki. Liczba 1 nie jest pierwsza.','Liczby pierwsze: '+(ok.join(', ')||'brak')+'. Wszystkich liczb jest '+b+' − '+a+' + 1 = '+nums.length+'.')}
+function afterRemoval(){let c=[R(4,9),R(4,9),R(3,7)],i=R(0,2),j=R(0,2),removed=R(1,Math.min(3,c[i]-1)),n=c.reduce((a,b)=>a+b),left=c[j]-(i===j?removed:0);return prob('W pudełku jest '+ballText(c)+'. Wyjęto z niego '+removed+' '+(removed===1?'kulkę koloru ':'kulki koloru ')+['czerwonego','niebieskiego','zielonego','żółtego'][i]+'. Wyjęte kulki nie wracają do pudełka. Następnie losujemy jedną z pozostałych kulek.<br><br><strong>Jakie jest prawdopodobieństwo, że będzie '+COLORS[j][0]+'?</strong>',left,n-removed,'Po wyjęciu kulek zmienia się liczba wszystkich kulek. Sprawdź również liczbę kulek szukanego koloru.','Pozostało '+n+' − '+removed+' = '+(n-removed)+' kulek. Kulek szukanego koloru pozostało '+left+'.')}
+function trueFalse(){let c=[R(3,12),R(3,12)],n=c[0]+c[1],i=R(0,1),yes=R(0,1)===1,a=yes?c[i]:c[i]+1;return tf('W pudełku jest '+ballText(c)+'. Losujemy jedną kulkę.<br><br><strong>Oceń zdanie:</strong><br>Prawdopodobieństwo wylosowania kulki koloru '+['czerwonego','niebieskiego'][i]+' wynosi '+F(a,n)+'.',yes,'Oblicz prawdziwe prawdopodobieństwo i porównaj z podanym ułamkiem.','Wszystkich kulek: '+n+'. Kulek szukanego koloru: '+c[i]+'. '+calc(c[i],n)+'. Zdanie jest '+(yes?'prawdziwe.':'fałszywe.'))}
+function unknown(){let a=R(2,9),m=R(2,5),x=a*(m-1);return number('W pudełku są czerwone kulki (liczba: '+a+') oraz pewna liczba niebieskich. Losujemy jedną kulkę. Prawdopodobieństwo wylosowania czerwonej wynosi '+F(1,m)+'.<br><br><strong>Ile jest niebieskich kulek?</strong>',x,'Oznacz liczbę niebieskich kulek przez x. Zapisz ułamek: liczba czerwonych / liczba wszystkich.','Niech x oznacza liczbę niebieskich kulek.<br>'+F(a,a+' + x')+' = '+F(1,m)+'<br>'+a+' + x = '+(a*m)+'<br>x = '+(a*m)+' − '+a+' = '+x+'.')}
+function addBalls(){let a=R(3,8),b=R(3,8),m=R(Math.ceil((a+b+1)/a),Math.ceil((a+b+1)/a)+2),x=a*m-a-b;return number('W pudełku są niebieskie kulki (liczba: '+a+') i zielone (liczba: '+b+'). Dołożono wyłącznie zielone kulki. Po dołożeniu prawdopodobieństwo wylosowania niebieskiej kulki wynosi '+F(1,m)+'.<br><br><strong>Ile zielonych kulek dołożono?</strong>',x,'Liczba niebieskich się nie zmienia. Jeśli dołożono x kulek, wszystkich jest '+(a+b)+' + x.','Zapisujemy równanie: '+F(a,(a+b)+' + x')+' = '+F(1,m)+'<br>'+(a+b)+' + x = '+(a*m)+'<br>x = '+(a*m)+' − '+(a+b)+' = '+x+'.')}
+function twoCoins(){let n=R(0,2),ok=['RR','OR, RO','OO'][n],a=[1,2,1][n];return prob('Rzucamy dwukrotnie uczciwą monetą.<br><br><strong>Jakie jest prawdopodobieństwo, że liczba wyrzuconych orłów wyniesie '+n+'?</strong>',a,4,'Wypisz cztery uporządkowane wyniki: O lub R w pierwszym i drugim rzucie.','Wszystkie wyniki: OO, OR, RO, RR. Wyniki sprzyjające: '+ok+'.')}
+function twoDice(){let sum=R(3,11),pairs=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(a+b===sum)pairs.push('('+a+', '+b+')');return prob('Rzucamy dwiema uczciwymi sześciennymi kostkami. Rozróżniamy pierwszą i drugą kostkę.<br><br><strong>Jakie jest prawdopodobieństwo, że suma oczek wyniesie '+sum+'?</strong>',pairs.length,36,'Zrób tabelę 6 × 6. Wypisz pary liczb oczek o podanej sumie.','Wszystkich uporządkowanych par: 6 · 6 = 36.<br>Sprzyjające pary: '+pairs.join(', ')+'.')}
+function lottery(){let n=R(30,75),a=R(3,12),b=R(n-18,n-5),win=a+n-b+1,empty=n-win;return prob('W loterii jest '+n+' losów ponumerowanych od 1 do '+n+'. Wygrywają losy z numerami od 1 do '+a+' oraz od '+b+' do '+n+'. Wszystkie pozostałe są puste. Losujemy jeden los.<br><br><strong>Oblicz prawdopodobieństwo wylosowania pustego losu.</strong>',empty,n,'Policz zwycięskie losy w obu przedziałach. Pamiętaj, że końce przedziałów też należą do zbioru.','Wygrywa '+a+' + ('+n+' − '+b+' + 1) = '+win+' losów. Pustych jest '+n+' − '+win+' = '+empty+'.')}
+function digitTask(){let n=pick([20,30,40,50,60]),digit=R(1,9),nums=range(1,n),ok=nums.filter(x=>String(x).includes(String(digit)));return prob('Losujemy jedną liczbę ze zbioru 1, 2, 3, …, '+n+'.<br><br><strong>Jakie jest prawdopodobieństwo, że w zapisie liczby występuje cyfra '+digit+'?</strong>',ok.length,n,'Wypisz wszystkie liczby zawierające tę cyfrę. Liczbę, która zawiera ją dwa razy, policz tylko raz.','Liczby sprzyjające: '+ok.join(', ')+'. Jest ich '+ok.length+' spośród '+n+'.')}
+const levels=[
+{name:'Rozgrzewka',topics:[['Moneta',basicCoin],['Kostka do gry',dieTask],['Kolorowe kulki',simpleBalls],['Losowanie liczb',simpleNumbers],['Zdarzenie pewne i niemożliwe',certain]]},
+{name:'Trening',topics:[['Zdarzenie przeciwne',complement],['Dwa kolory',twoColors],['Liczby pierwsze',primes],['Zmiana liczby kulek',afterRemoval],['Prawda czy fałsz',trueFalse]]},
+{name:'Wyzwanie egzaminacyjne',topics:[['Ile kulek brakuje?',unknown],['Dokładanie kulek',addBalls],['Dwa rzuty monetą',twoCoins],['Dwie kostki – suma oczek',twoDice],['Loteria',lottery],['Cyfry w liczbach',digitTask]]}];
+const formulas=[
+['P(A) = '+F('liczba wyników sprzyjających','liczba wszystkich możliwych wyników'),'Stosuj, gdy wszystkie wyniki są jednakowo prawdopodobne.'],
+['0 ≤ P(A) ≤ 1','0 oznacza zdarzenie niemożliwe, 1 oznacza zdarzenie pewne.'],
+['P(zdarzenia przeciwnego) = 1 − P(A)','Przydatne przy zadaniach ze słowami „nie”, „żaden”.'],
+['Dwa rzuty monetą: OO, OR, RO, RR','Cztery jednakowo prawdopodobne wyniki.'],
+['Dwie kostki: 6 · 6 = 36','Rozróżniamy pierwszą i drugą kostkę.'],
+['Ułamki równoważne','Np. 1/4 = 2/8. Możesz skrócić otrzymany ułamek.']
+];
+let level=0,topic=-1,current=null,hinted=false,done=false,stats={solo:0,assisted:0,viewed:0,skipped:0};
+function parse(raw){let s=raw.trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s/g,'');if(!s)return NaN;let arr=s.split('/');if(arr.length>2||arr.some(x=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x)))return NaN;let x=Number(arr[0]);if(arr.length===2){if(Number(arr[1])===0)return NaN;x/=Number(arr[1]);}return x;}
+function correct(raw,t){let s=raw.trim();if(t.kind==='choice')return s===(t.a===1?'Prawda':'Fałsz');if(t.kind==='prob'&&!/^(?:0|1|\d+\s*\/\s*[1-9]\d*)$/.test(s))return false;if(t.kind==='number'&&!/^\d+$/.test(s))return false;let v=parse(s);return Number.isFinite(v)&&Math.abs(v-t.a/t.b)<1e-10;}
+function update(){Object.keys(stats).forEach(k=>$(k).textContent=stats[k])}
+function finish(k){if(done)return;done=true;stats[k]++;update();$('check').disabled=true;$('answer').disabled=true;$('hint').disabled=true;[...$('options').querySelectorAll('button')].forEach(b=>b.disabled=true)}
+function abandon(){if(current&&!done)finish('skipped')}
+function chooseLevel(n){abandon();level=n;topic=-1;renderLevels();renderTopics();newTask()}
+function renderLevels(){$('levels').innerHTML='';levels.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.textContent=l.name;b.setAttribute('aria-pressed',String(i===level));b.addEventListener('click',()=>{if(i!==level)chooseLevel(i)});$('levels').append(b)})}
+function renderTopics(){$('topic').innerHTML='<option value="-1">Wszystkie rodzaje (losowo)</option>';levels[level].topics.forEach(([name],i)=>{const o=document.createElement('option');o.value=i;o.textContent=name;$('topic').append(o)});$('topic').value=topic}
+function newTask(){let t=levels[level].topics[topic<0?R(0,levels[level].topics.length-1):topic][1];let next=t();for(let i=0;i<8&&current&&next.q===current.q;i++)next=t();current=next;hinted=false;done=false;$('question').innerHTML=current.q;$('instruction').textContent=current.kind==='prob'?'Podaj dokładny wynik w postaci ułamka zwykłego (lub 0 albo 1).':current.kind==='number'?'Wpisz liczbę kulek.':'Wybierz odpowiedź.';$('answer').value='';$('answer').disabled=false;$('answer').inputMode='text';$('answer').placeholder=current.kind==='number'?'np. 8':'np. 1/4';$('answerLabel').textContent='Twój wynik';$('check').disabled=false;$('hint').disabled=false;$('solution').disabled=false;$('hintBox').hidden=true;$('solutionBox').hidden=true;$('feedback').textContent='';$('feedback').className='feedback';$('answerForm').hidden=current.kind==='choice';$('options').hidden=current.kind!=='choice';$('options').innerHTML='';if(current.choices)current.choices.forEach(s=>{let b=document.createElement('button');b.textContent=s;b.type='button';b.addEventListener('click',()=>checkAnswer(s));$('options').append(b)})}
+function checkAnswer(raw=$('answer').value){if(done)return;if(!raw.trim()){$('feedback').textContent='Wpisz odpowiedź.';$('feedback').className='feedback no';return;}if(current.kind==='prob'&&!/^(?:0|1|\d+\s*\/\s*[1-9]\d*)$/.test(raw.trim())){$('feedback').textContent='Zapisz wynik jako ułamek zwykły, np. 1/4 (albo 0 lub 1).';$('feedback').className='feedback no';return;}if(correct(raw,current)){finish(hinted?'assisted':'solo');$('feedback').textContent=hinted?'Brawo! Z pomocą podpowiedzi.':'Brawo! Samodzielnie.';$('feedback').className='feedback ok'}else{$('feedback').textContent='Jeszcze nie. Spróbuj ponownie!';$('feedback').className='feedback no'}}
+function init(){renderLevels();renderTopics();$('formulas').innerHTML=formulas.map(([f,l])=>'<div class="formula">'+f+'<small>'+l+'</small></div>').join('');newTask();update();
+$('topic').addEventListener('change',()=>{abandon();topic=Number($('topic').value);newTask()});
+$('check').addEventListener('click',()=>checkAnswer());
+$('answer').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkAnswer()}});
+$('hint').addEventListener('click',()=>{if(done)return;hinted=true;$('hintBox').innerHTML='<strong>Podpowiedź</strong><p>'+current.h+'</p>';$('hintBox').hidden=false});
+$('solution').addEventListener('click',()=>{if(!done){finish('viewed');$('feedback').textContent='Rozwiązanie obejrzane. Przejdź do kolejnego zadania.';$('feedback').className='feedback'}$('solutionBox').innerHTML='<strong>Rozwiązanie</strong><p class="formula">'+current.s+'</p>';$('solutionBox').hidden=false;$('solution').disabled=true});
+$('next').addEventListener('click',()=>{abandon();newTask()});
+$('reset').addEventListener('click',()=>{if(confirm('Wyzerować wyniki i rozpocząć od nowa?')){stats={solo:0,assisted:0,viewed:0,skipped:0};update();newTask()}});
+}
+if(typeof document!=='undefined')init();
+</script></body></html>
